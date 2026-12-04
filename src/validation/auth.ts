@@ -1,112 +1,77 @@
-import { z } from "zod";
+import { z } from 'zod'
 
 const baseSchema = z.object({
-  username: z
-    .string()
-    .min(1, "username is required")
-    .min(3, "user name must be at least 3 characters")
-    .max(50, "user name must be at most 50 characters"),
-  password: z
-    .string()
-    .min(1, "password is required")
-    .min(8, "Password must be at least 8 characters")
-    .max(72)
-    .regex(/[A-Z]/, " password must contain at least one uppercase letter")
-    .regex(/[a-z]/, "password must contain at least one lowercase letter")
-    .regex(/[0-9]/, "password must contain at least one number"),
-  confirmPassword: z.string().min(1, "confirm password is required"),
-  email: z.email("invalid email address").max(300),
-  phoneNumber: z
-    .string()
-    .min(1, "phone number is required")
-    .regex(/^01[0125][0-9]{8}$/, "Invalid phone number"),
-});
+  username: z.string()
+    .min(1, 'USERNAME_REQUIRED')
+    .min(3, 'USERNAME_MIN')
+    .max(50, 'USERNAME_MAX'),
+  password: z.string()
+    .min(1, 'PASSWORD_REQUIRED')
+    .min(8, 'PASSWORD_MIN')
+    .max(72, 'PASSWORD_MAX')
+    .regex(/[A-Z]/, 'PASSWORD_UPPER')
+    .regex(/[a-z]/, 'PASSWORD_LOWER')
+    .regex(/[0-9]/, 'PASSWORD_NUMBER'),
+  confirmPassword: z.string().min(1, 'CONFIRM_PASSWORD_REQUIRED'),
+  email: z.email('EMAIL_INVALID').max(300, 'EMAIL_MAX'),
+  phoneNumber: z.string()
+    .min(1, 'PHONE_REQUIRED')
+    .regex(/^01[0125][0-9]{8}$/, 'PHONE_INVALID'),
+})
+
 const refinedBaseSchema = baseSchema.refine(
   (data) => data.password === data.confirmPassword,
-  {
-    message: "Passwords don't match",
-  }
-);
-const clientSignupSchema = refinedBaseSchema
-  .extend({
-    address: z
-      .string()
-      .min(1, "address is required")
-      .min(10, "Address too short")
-      .max(255, "Address too long"),
-    activityType: z.enum(
-      ["Wedding hall", "Restaurant", "Cafe", "Club", "Other"],
-      {
-        message:
-          "activity type must be one of the following: Wedding hall, Restaurant, Cafe, Club, Other",
-      }
-    ),
-    activityName: z
-      .string()
-      .max(50, "activity name is too long")
-      .min(1, "activity name is required"),
-    customBusinessType: z
-      .string()
-      .max(255, "Custom business type too long")
-      .optional(),
-  })
-  .refine(
-    (data) => {
-      if (data.activityType === "Other") {
-        return (
-          !!data.customBusinessType && data.customBusinessType.trim().length > 0
-        );
-      }
-      return true;
-    },
-    {
-      message: "Custom business type is required when 'Other' is selected",
-      path: ["customBusinessType"],
-    }
-  )
-  .refine(
-    (data) => {
-      if (data.activityType !== "Other") {
-        return !data.customBusinessType;
-      }
-      return true;
-    },
-    {
-      message:
-        "Custom business type should only be provided when 'Other' is selected",
-      path: ["customBusinessType"],
-    }
-  );
+  { message: 'PASSWORD_MISMATCH' }
+)
+
+const clientSignupSchema = refinedBaseSchema.extend({
+  address: z.string()
+    .min(1, 'ADDRESS_REQUIRED')
+    .min(10, 'ADDRESS_SHORT')
+    .max(255, 'ADDRESS_LONG'),
+  activityType: z.enum(
+    ['Wedding hall', 'Restaurant', 'Cafe', 'Club', 'Other'],
+    { message: 'ACTIVITY_TYPE_INVALID' }
+  ),
+  activityName: z.string()
+    .trim()
+    .max(50, 'ACTIVITY_NAME_LONG')
+    .min(1, 'ACTIVITY_NAME_REQUIRED'),
+})
+
 const loginSchema = z.object({
-  identifier: z.string().min(1, "identifier is required").max(300),
-  password: z.string().min(1, "password is required").max(72),
-});
+  identifier: z.string().min(1, 'IDENTIFIER_REQUIRED').max(300),
+  password: z.string().min(1, 'PASSWORD_REQUIRED').max(72),
+})
+
+const deviceTokenSchema = z.object({
+  device_token: z.string().min(1, 'FCM_TOKEN_REQUIRED'),
+  language:z.enum(['ar','en']).default('en'),
+})
+
 const resetPasswordSchema = baseSchema
-  .pick({
-    password: true,
-    confirmPassword: true,
-    email: true,
-  })
-  .extend({
-    resetToken: z.uuid("invalid reset token"),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: "Passwords don't match",
-  });
-const enterEmailSchema = baseSchema.pick({
-  email: true,
-});
+  .pick({ password: true, confirmPassword: true, email: true })
+  .extend({ resetToken: z.uuid('RESET_TOKEN_INVALID') })
+  .refine((data) => data.password === data.confirmPassword, { message: 'PASSWORD_MISMATCH' })
+
+const enterEmailSchema = baseSchema.pick({ email: true })
+
 const enterOtpSchema = baseSchema
-  .pick({
-    email: true,
-  })
+  .pick({ email: true })
   .extend({
-    otp: z.string().min(1, "otp is required").length(6, "otp must be 6 digits"),
-  });
+    otp: z.string().min(1, 'OTP_REQUIRED').length(6, 'OTP_LENGTH'),
+  })
+
 export {
   clientSignupSchema,
   loginSchema,
   resetPasswordSchema,
   enterEmailSchema,
   enterOtpSchema,
-};
+  deviceTokenSchema,
+}
+
+
+
+
+

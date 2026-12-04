@@ -112,7 +112,7 @@ CREATE TABLE IF NOT EXISTS sold (
 CREATE TABLE IF NOT EXISTS pricing (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     material TEXT NOT NULL CHECK (material IN ('Plastic', 'Canz')),
-    activity_type TEXT NOT NULL CHECK (activity_type IN ('Wedding hall', 'Cafe', 'Club', 'Restaurant')),
+    activity_type TEXT NOT NULL CHECK (activity_type IN ('Wedding hall', 'Cafe', 'Club', 'Restaurant' , 'Other')),
     price_per_kg REAL NOT NULL,
     UNIQUE (material, activity_type)
 );
@@ -122,6 +122,7 @@ CREATE TABLE IF NOT EXISTS notifications (
     recipient_id INTEGER NOT NULL,
     recipient_type TEXT NOT NULL CHECK(recipient_type IN ('Admin', 'Client')),
     message TEXT NOT NULL,
+    message_en TEXT,
     is_read BOOLEAN NOT NULL DEFAULT 0,
     created_at DATETIME DEFAULT (datetime('now')),
     FOREIGN KEY (recipient_id) REFERENCES users(id) ON DELETE CASCADE
